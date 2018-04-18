@@ -130,3 +130,24 @@ The shape of the fringe rotation array is:
 [ = start of memory, ..., = each three character set is 1 float number, 1 = FFT 1, 2 = FFT 2, a = antenna 1, b = antenna 2, x = P0 value, y = P1 value
 
 [a1x,a1y,a2x,a2y,a3x,a3y,a4x,a4y,b1x,b1y,b2x,b2y,b3x,b3y,b4x,b4y,
+
+## FFT size
+
+The FFT operates on the unpacked data shape. Each FFT requires NP samples and outputs the same number of points (complex-to-complex).
+
+Thus, the size of the output array of the FFT call is the same as the input array.
+
+## FFT parallelisation
+
+The parallelisation is handled by the efficient cuFFT library. The "plan" is made to do 2 * N * NF FFTs of NP points, and then executed.
+
+## FFT shape
+
+The input shape is as for the unpacking:
+
+[ = start of memory, ..., = each three character set is 1 complex number, A = A-polarisation, B = B-polarisation, 1 = instant 1, 2 = instant 2, a is antenna 1, b is antenna 2
+
+[A1a,A2a,A3a,A4a,B1a,B2a,B3a,B4a,A1b,A2b,A3b,A4b,B1b,B2b,B3b,B4b
+
+Clearly, NP needs to evenly divide into M, so that all A?a / B?a / A?b / B?b data is consumed in an integer number of FFTs. The output size is the same and the shape is the same as well, except instead of (1 = instant 1, 2 = instant 2), the output array has (1 = channel 1, 2 = channel 2).
+
