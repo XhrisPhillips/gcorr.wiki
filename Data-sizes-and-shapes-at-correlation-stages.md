@@ -24,6 +24,7 @@ and D = S x B
 This is for real-sampled data. However, S and D as a pair doesn't change if the data is complex-sampled, but the factor of two moves.
 
 S = W x P
+
 D = S x 2 x B
 
 We change our parameters then:
@@ -33,4 +34,14 @@ We change our parameters then:
 * SC = complex-sampled number of samples in 1 second
 * DC = data rate of complex-samples in bits per second
 
- 
+## Input shape
+
+In the code, a separate data stream is assumed per antenna.
+
+There is 1 sample per instant. Each sample is made up of B bits of real-sampled data (or 2 x B bits for complex-sampled data) for one polarisation, followed by the same number of bits for the other polarisation.
+
+[ = start of stream, .. = each two character set is 1 bit, A = A-polarisation, B = B-polarisation, 1 = instant 1, 2 = instant 2, | = byte boundary
+
+Assuming 2 bit data, complex-sampled, 2 polarisations:
+
+[A1A1A1A1B1B1B1B1|A2A2A2A2B2B2B2B2| etc
