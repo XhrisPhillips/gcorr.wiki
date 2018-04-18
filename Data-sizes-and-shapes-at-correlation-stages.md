@@ -45,3 +45,45 @@ There is 1 sample per instant. Each sample is made up of B bits of real-sampled 
 Assuming 2 bit data, complex-sampled, 2 polarisations:
 
 [A1A1A1A1B1B1B1B1|A2A2A2A2B2B2B2B2| etc
+
+## Unpacked sizes
+
+The input data is unpacked into complex numbers, with one complex number per polarisation per antenna per instant. At this point, it doesn't matter whether the data is real- or complex-sampled, because the size is identical here (it will matter later though).
+
+We start to consider sub-integrations now. A sub-integration is some number of samples which will be all dealt with at one time in the correlator.
+
+* N = the number of antennas in the array
+* M = number of samples in one sub-integration
+* D = amount of data in one sub-integration
+* C = the size of a complex number
+
+The amount of data in one sub-integration is:
+
+D = N * P * M * C
+
+This is related to "time" by the number of samples per second as defined before.
+
+* T = the amount of time represented by a sub-integration
+
+T = M / S
+
+## Unpacking Parallelisation
+
+The unpacking of the input data is done with the parameters:
+
+* NB = number of blocks of parallelisation
+* NT = number of threads in a single block
+
+The number of threads NT is usually set to 512 (give a reason). The number of blocks is thus calculated to be:
+
+NB = (M / P) / NT
+
+This is because the unpacking kernel unpacks both polarisations in a single call. Each antenna must be unpacked independently; there must be N calls to the unpacking kernel.
+
+## Unpacking shape
+
+After unpacking, the data is formatted with the first polarisation of a single sub-integration, followed by the second polarisation, and then repeated for each antenna.
+
+[ = start of memory, ... = each three character set is 1 complex number, A = A-polarisation, B = B-polarisation, 1 = instant 1, 2 = instant 2, a is antenna 1, b is antenna 2
+
+[A1aA2aA3aA4aB1aB2aB3aB4aA1bA2bA3bA4bB1bB2bB3bB4b
