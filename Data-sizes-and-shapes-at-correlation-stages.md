@@ -87,3 +87,7 @@ After unpacking, the data is formatted with the first polarisation of a single s
 [ = start of memory, ... = each three character set is 1 complex number, A = A-polarisation, B = B-polarisation, 1 = instant 1, 2 = instant 2, a is antenna 1, b is antenna 2
 
 [A1aA2aA3aA4aB1aB2aB3aB4aA1bA2bA3bA4bB1bB2bB3bB4b
+
+## Fringe rotation sizes
+
+The fringe rotation is done in place, so the size of the data, and its shape, does not change.
