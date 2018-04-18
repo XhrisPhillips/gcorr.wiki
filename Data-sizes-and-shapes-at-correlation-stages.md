@@ -40,11 +40,11 @@ In the code, a separate data stream is assumed per antenna.
 
 There is 1 sample per instant. Each sample is made up of B bits of real-sampled data (or 2 x B bits for complex-sampled data) for one polarisation, followed by the same number of bits for the other polarisation.
 
-[ = start of stream, .. = each two character set is 1 bit, A = A-polarisation, B = B-polarisation, 1 = instant 1, 2 = instant 2, | = byte boundary
+[ = start of stream, .., = each two character set is 1 bit, A = A-polarisation, B = B-polarisation, 1 = instant 1, 2 = instant 2, | = byte boundary
 
 Assuming 2 bit data, complex-sampled, 2 polarisations:
 
-[A1A1A1A1B1B1B1B1|A2A2A2A2B2B2B2B2| etc
+[A1,A1,A1,A1,B1,B1,B1,B1,|A2,A2,A2,A2,B2,B2,B2,B2,| etc
 
 ## Unpacked sizes
 
@@ -84,10 +84,49 @@ This is because the unpacking kernel unpacks both polarisations in a single call
 
 After unpacking, the data is formatted with the first polarisation of a single sub-integration, followed by the second polarisation, and then repeated for each antenna.
 
-[ = start of memory, ... = each three character set is 1 complex number, A = A-polarisation, B = B-polarisation, 1 = instant 1, 2 = instant 2, a is antenna 1, b is antenna 2
+[ = start of memory, ..., = each three character set is 1 complex number, A = A-polarisation, B = B-polarisation, 1 = instant 1, 2 = instant 2, a is antenna 1, b is antenna 2
 
-[A1aA2aA3aA4aB1aB2aB3aB4aA1bA2bA3bA4bB1bB2bB3bB4b
+[A1a,A2a,A3a,A4a,B1a,B2a,B3a,B4a,A1b,A2b,A3b,A4b,B1b,B2b,B3b,B4b
 
 ## Fringe rotation sizes
 
-The fringe rotation is done in place, so the size of the data, and its shape, does not change.
+The fringe rotation is done in place, so the size of the data, and its shape, does not chanige.
+
+The fringe rotation requires the phase rotations required per antenna, per sample, per FFT. The fringe rotation starts with an initial phase shift at the start of the FFT window (sample 0), and then adds an incremental phase for each subsequent sample; this requires only two parameters:
+
+* P0 = the phase shift at sample 0
+* PI = the increment in the phase for each subsequent sample
+
+These values are stored as floats.
+
+* F = the size of a float number
+
+We do the fringe rotation for every FFT we will need to do.
+
+* NF = the number of FFTs required for the sub-integration
+
+Thus, the size of the fringe rotation array is:
+
+FA = N x NF x 2 x F
+
+## Fringe rotation parallelisation
+
+Assuming that we run the same number of threads per block as before (NT), the parallelisation is done with:
+
+* NBx = number of blocks required to run one FFT
+* NBy = number of blocks of (NBx x NT) required to run all the FFTs = NF
+* NBz = number of blocks of (NBy x (NBx x NT)) required to do all antennas = N
+
+The NBx number will depend on how many points are required per FFT.
+
+* NP = number of points required per FFT
+
+Thus NBx = NP / NT
+
+## Fringe rotation shape
+
+The shape of the fringe rotation array is:
+
+[ = start of memory, ..., = each three character set is 1 float number, 1 = FFT 1, 2 = FFT 2, a = antenna 1, b = antenna 2, x = P0 value, y = P1 value
+
+[a1x,a1y,a2x,a2y,a3x,a3y,a4x,a4y,b1x,b1y,b2x,b2y,b3x,b3y,b4x,b4y,
